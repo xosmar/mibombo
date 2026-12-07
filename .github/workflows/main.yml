@@ -1,0 +1,33 @@
+name: Actualizar Premios MiBombo
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 8-14 22 12 *'
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Consultar Loteria API
+        env:
+          LOTERIA_API_KEY: ${{ secrets.LOTERIA_API_KEY }}
+        run: python scripts/actualizar.py
+
+      - name: Guardar cambios en premios.json
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add premios.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualización automática MiBombo" && git push)
