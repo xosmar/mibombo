@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 
 API_KEY = os.environ.get("LOTERIA_API_KEY")
 API_URL = "https://api.loteriasapi.com/api/v1/results/nacional/check"
+FECHA_SORTEO_NAVIDAD = "2026-12-22"
 
 # Añade aquí todos los números de tu familia, amigos o peña (máximo 50 por petición)
 NUMEROS_A_COMPROBAR = [
@@ -25,6 +26,10 @@ def actualizar_premios():
         print("Error: No se encontró LOTERIA_API_KEY en los Secrets de GitHub.")
         return
 
+    datos["actualizado"] = ahora
+    es_sorteo_navidad = False
+
+    # Dividimos en bloques de 50 números (límite por petición de Loteria API)
     for i in range(0, len(NUMEROS_A_COMPROBAR), 50):
         lote = NUMEROS_A_COMPROBAR[i:i+50]
         numeros_str = ",".join(lote)
@@ -43,20 +48,26 @@ def actualizar_premios():
                 respuesta = json.loads(resp.read().decode("utf-8"))
                 data = respuesta.get("data", {})
                 extra = data.get("additionalData", {})
-                
-                estado_lista = extra.get("listStatus", "unavailable")
-                datos["actualizado"] = ahora
-                datos["estado"] = f"Lista {estado_lista} ({data.get('drawDate', '')})"
+                fecha_sorteo = data.get("drawDate", "")
 
-                for decimo in extra.get("decimos", []):
-                    num = str(decimo.get("number")).zfill(5)
-                    premio_centimos = decimo.get("prize", 0)
-                    if premio_centimos > 0:
-                        datos["premios"][num] = premio_centimos / 100
+                # Solo procesamos premios si corresponden al 22 de diciembre de 2026
+                if fecha_sorteo == FECHA_SORTEO_NAVIDAD:
+                    es_sorteo_navidad = True
+                    estado_lista = extra.get("listStatus", "unavailable")
+                    datos["estado"] = f"Lista {estado_lista} ({fecha_sorteo})"
+
+                    for decimo in extra.get("decimos", []):
+                        num = str(decimo.get("number")).zfill(5)
+                        premio_centimos = decimo.get("prize", 0)
+                        if premio_centimos > 0:
+                            datos["premios"][num] = premio_centimos / 100
+                else:
+                    if not es_sorteo_navidad:
+                        datos["premios"] = {}
+                        datos["estado"] = "Esperando al sorteo del 22-12-2026"
 
         except Exception as e:
             print(f"Error consultando Loteria API: {e}")
-            datos["actualizado"] = ahora
             datos["estado"] = "Error de conexión (manteniendo últimos datos)"
 
     with open("premios.json", "w", encoding="utf-8") as f:
