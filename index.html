@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiBombo · Comprobador Lotería de Navidad</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎱</text></svg>">
+  <style>
+    :root {
+      --primary: #b91c1c;
+      --primary-hover: #991b1b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+      margin: 0;
+    }
+    .container {
+      background: var(--card);
+      padding: 1.8rem;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      max-width: 520px;
+      width: 100%;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+      margin: 0;
+    }
+    .tagline {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0.2rem 0 0.4rem 0;
+    }
+    .meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+    .full-width { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.82rem; margin-bottom: 0.25rem; font-weight: 600; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.65rem;
+      font-size: 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    button.btn-add {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: white;
+      background: var(--primary);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button.btn-add:hover { background: var(--primary-hover); }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      background: #f1f5f9;
+      padding: 0.9rem;
+      border-radius: 10px;
+      margin: 1.4rem 0 0.8rem 0;
+      text-align: center;
+    }
+    .summary-item span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .summary-item strong { font-size: 1.05rem; }
+    .text-green { color: #15803d; }
+    .btn-share {
+      width: 100%;
+      padding: 0.6rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #0f172a;
+      background: #e2e8f0;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 1.4rem;
+    }
+    .btn-share:hover { background: #cbd5e1; }
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .btn-clear {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .decimo-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      margin-bottom: 0.7rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .decimo-item.premiado {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+    .decimo-num { font-size: 1.2rem; font-weight: 800; letter-spacing: 1px; }
+    .decimo-desc { font-size: 0.8rem; color: var(--muted); }
+    .decimo-premio { text-align: right; }
+    .premio-bruto { font-weight: 700; color: #15803d; font-size: 1rem; }
+    .premio-neto { font-size: 0.75rem; color: #166534; }
+    .sin-premio { font-size: 0.85rem; color: var(--muted); }
+    .btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 6px;
+      padding: 0.35rem 0.6rem;
+      cursor: pointer;
+      font-weight: bold;
+      margin-left: 0.5rem;
+    }
+    .empty-msg { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 1.5rem 0; }
+    footer { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="brand">🎱 MiBombo</h1>
+      <p class="tagline">Tu cartera de Lotería de Navidad</p>
+      <div class="meta" id="ultima-act">Cargando datos del sorteo...</div>
+    </header>
+
+    <div class="form-grid">
+      <div>
+        <label for="numero">Número (5 cifras)</label>
+        <input type="text" id="numero" maxlength="5" inputmode="numeric" placeholder="Ej: 05490">
+      </div>
+      <div>
+        <label for="importe">Importe jugado (€)</label>
+        <input type="number" id="importe" value="20" min="1" step="1">
+      </div>
+      <div class="full-width">
+        <label for="etiqueta">Nota / Peña (opcional)</label>
+        <input type="text" id="etiqueta" placeholder="Ej: Trabajo, Familia, Bar...">
+      </div>
+    </div>
+    <button class="btn-add" onclick="agregarDecimo()">+ Añadir a MiBombo</button>
+
+    <div class="summary">
+      <div class="summary-item">
+        <span>Jugado</span>
+        <strong id="total-jugado">0 €</strong>
+      </div>
+      <div class="summary-item">
+        <span>Premio Bruto</span>
+        <strong id="total-bruto" class="text-green">0 €</strong>
+      </div>
+      <div class="summary-item">
+        <span>Neto (Hacienda)</span>
+        <strong id="total-neto" class="text-green">0 €</strong>
+      </div>
+    </div>
+
+    <button class="btn-share" onclick="compartirResumen()">📤 Compartir mi resultado</button>
+
+    <div class="list-header">
+      <span>Mis décimos y participaciones</span>
+      <button class="btn-clear" onclick="borrarTodo()">Borrar lista</button>
+    </div>
+    <div id="lista-decimos"></div>
+
+    <footer>MiBombo · Verifica siempre los premios en la lista oficial de SELAE.</footer>
+  </div>
+
+  <script>
+    let datosSorteo = { premios: {} };
+    let misDecimos = JSON.parse(localStorage.getItem('mibombo_decimos')) || [];
+
+    async function cargarDatos() {
+      try {
+        const resp = await fetch(`./premios.json?t=${Date.now()}`);
+        datosSorteo = await resp.json();
+        document.getElementById('ultima-act').textContent =
+          `Actualizado: ${datosSorteo.actualizado} · ${datosSorteo.estado}`;
+      } catch (e) {
+        document.getElementById('ultima-act').textContent =
+          'No se pudo conectar con premios.json';
+      }
+      renderizar();
+    }
+
+    function calcularNeto(premioBruto, importeJugado) {
+      const minimoExento = 2000 * importeJugado;
+      if (premioBruto <= minimoExento) return premioBruto;
+      const baseImponible = premioBruto - minimoExento;
+      return premioBruto - (baseImponible * 0.20);
+    }
+
+    function agregarDecimo() {
+      const numRaw = document.getElementById('numero').value.trim();
+      const importe = parseFloat(document.getElementById('importe').value);
+      const etiqueta = document.getElementById('etiqueta').value.trim();
+
+      if (!/^\d{1,5}$/.test(numRaw)) {
+        alert('Introduce un número válido de hasta 5 cifras.');
+        return;
+      }
+      if (isNaN(importe) || importe <= 0) {
+        alert('Introduce un importe válido en euros.');
+        return;
+      }
+
+      const numero = numRaw.padStart(5, '0');
+      misDecimos.push({ id: Date.now(), numero, importe, etiqueta });
+      guardarYRenderizar();
+
+      document.getElementById('numero').value = '';
+      document.getElementById('etiqueta').value = '';
+      document.getElementById('numero').focus();
+    }
+
+    function eliminarDecimo(id) {
+      misDecimos = misDecimos.filter(d => d.id !== id);
+      guardarYRenderizar();
+    }
+
+    function borrarTodo() {
+      if (misDecimos.length && confirm('¿Seguro que quieres vaciar MiBombo?')) {
+        misDecimos = [];
+        guardarYRenderizar();
+      }
+    }
+
+    function guardarYRenderizar() {
+      localStorage.setItem('mibombo_decimos', JSON.stringify(misDecimos));
+      renderizar();
+    }
+
+    function compartirResumen() {
+      const jugado = document.getElementById('total-jugado').textContent;
+      const neto = document.getElementById('total-neto').textContent;
+      const texto = `🎱 MiBombo - Lotería de Navidad:\nJugado: ${jugado}\nPremio neto: ${neto}\nComprueba los tuyos en: ${window.location.href}`;
+      
+      if (navigator.share) {
+        navigator.share({ title: 'MiBombo', text: texto });
+      } else {
+        navigator.clipboard.writeText(texto);
+        alert('Resumen copiado al portapapeles listo para pegar en WhatsApp.');
+      }
+    }
+
+    function renderizar() {
+      const contenedor = document.getElementById('lista-decimos');
+      contenedor.innerHTML = '';
+
+      let totalJugado = 0;
+      let totalBruto = 0;
+      let totalNeto = 0;
+
+      if (misDecimos.length === 0) {
+        contenedor.innerHTML = '<div class="empty-msg">Tu bombo está vacío. Añade tu primer número arriba.</div>';
+      }
+
+      misDecimos.forEach(item => {
+        const premioPorDecimo = datosSorteo.premios[item.numero] || 0;
+        const bruto = (premioPorDecimo / 20) * item.importe;
+        const neto = calcularNeto(bruto, item.importe);
+
+        totalJugado += item.importe;
+        totalBruto += bruto;
+        totalNeto += neto;
+
+        const div = document.createElement('div');
+        div.className = `decimo-item ${bruto > 0 ? 'premiado' : ''}`;
+
+        const infoPremio = bruto > 0
+          ? `<div class="premio-bruto">+${bruto.toLocaleString('es-ES')} €</div>
+             ${neto < bruto ? `<div class="premio-neto">Neto: ${neto.toLocaleString('es-ES')} €</div>` : ''}`
+          : `<div class="sin-premio">Sin premio</div>`;
+
+        div.innerHTML = `
+          <div>
+            <div class="decimo-num">${item.numero}</div>
+            <div class="decimo-desc">${item.importe} € jugados ${item.etiqueta ? '· ' + item.etiqueta : ''}</div>
+          </div>
+          <div style="display:flex; align-items:center;">
+            <div class="decimo-premio">${infoPremio}</div>
+            <button class="btn-del" onclick="eliminarDecimo(${item.id})" title="Eliminar">✕</button>
+          </div>
+        `;
+        contenedor.appendChild(div);
+      });
+
+      document.getElementById('total-jugado').textContent = `${totalJugado.toLocaleString('es-ES')} €`;
+      document.getElementById('total-bruto').textContent = `${totalBruto.toLocaleString('es-ES')} €`;
+      document.getElementById('total-neto').textContent = `${totalNeto.toLocaleString('es-ES')} €`;
+    }
+
+    cargarDatos();
+  </script>
+</body>
+</html>
