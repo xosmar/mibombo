@@ -4,9 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#b91c1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MiBombo">
   <title>MiBombo · Comprobador Lotería de Navidad</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎱</text></svg>">
+  <link rel="icon" type="image/png" href="./icon.png">
   <link rel="apple-touch-icon" href="./icon.png">
   <style>
     :root {
@@ -51,9 +54,8 @@
       margin-bottom: 0.6rem;
     }
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 0.4rem;
       font-size: 1.7rem;
       font-weight: 900;
@@ -74,8 +76,6 @@
       padding: 0.2rem 0.6rem;
       border-radius: 999px;
     }
-    
-    /* Formulario */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -104,8 +104,6 @@
       cursor: pointer;
     }
     button.btn-add:hover { background: var(--primary-hover); }
-
-    /* Panel de Resumen */
     .summary {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -119,8 +117,6 @@
     .summary-item span { display: block; font-size: 0.75rem; color: var(--muted); }
     .summary-item strong { font-size: 1.05rem; }
     .text-green { color: #15803d; }
-
-    /* Botón compartir */
     .btn-share {
       width: 100%;
       padding: 0.6rem;
@@ -134,8 +130,6 @@
       margin-bottom: 1.4rem;
     }
     .btn-share:hover { background: #cbd5e1; }
-
-    /* Lista de décimos */
     .list-header {
       display: flex;
       justify-content: space-between;
@@ -192,6 +186,7 @@
       <div class="badge-sorteo">
         🎄 Sorteo Extraordinario · 22 de diciembre <span id="cuenta-atras"></span>
       </div>
+      <br>
       <h1 class="brand">🎱 MiBombo</h1>
       <p class="tagline">Tu cartera de Lotería de Navidad</p>
       <div class="meta" id="ultima-act">Cargando datos del sorteo...</div>
@@ -363,7 +358,8 @@
       document.getElementById('total-neto').textContent = `${totalNeto.toLocaleString('es-ES')} €`;
     }
 
-    // Cuenta atrás al 22 de diciembre
+    cargarDatos();
+
     (function actualizarCuentaAtras() {
       const hoy = new Date();
       const sorteo = new Date(hoy.getFullYear(), 11, 22);
@@ -374,12 +370,11 @@
       else if (diffDias === 0) span.textContent = '· ¡Hoy es el sorteo!';
     })();
 
-    // Registro del Service Worker para PWA
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
-
-    cargarDatos();
   </script>
 </body>
 </html>
