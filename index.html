@@ -36,9 +36,21 @@
       text-align: center;
       margin-bottom: 1.5rem;
     }
+    .badge-sorteo {
+      display: inline-block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
     .brand {
-      display: inline-flex;
+      display: flex;
       align-items: center;
+      justify-content: center;
       gap: 0.4rem;
       font-size: 1.7rem;
       font-weight: 900;
@@ -59,6 +71,8 @@
       padding: 0.2rem 0.6rem;
       border-radius: 999px;
     }
+    
+    /* Formulario */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -87,6 +101,8 @@
       cursor: pointer;
     }
     button.btn-add:hover { background: var(--primary-hover); }
+
+    /* Panel de Resumen */
     .summary {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -100,6 +116,8 @@
     .summary-item span { display: block; font-size: 0.75rem; color: var(--muted); }
     .summary-item strong { font-size: 1.05rem; }
     .text-green { color: #15803d; }
+
+    /* Botón compartir */
     .btn-share {
       width: 100%;
       padding: 0.6rem;
@@ -113,6 +131,8 @@
       margin-bottom: 1.4rem;
     }
     .btn-share:hover { background: #cbd5e1; }
+
+    /* Lista de décimos */
     .list-header {
       display: flex;
       justify-content: space-between;
@@ -166,6 +186,9 @@
 <body>
   <div class="container">
     <header>
+      <div class="badge-sorteo">
+        🎄 Sorteo Extraordinario · 22 de diciembre <span id="cuenta-atras"></span>
+      </div>
       <h1 class="brand">🎱 MiBombo</h1>
       <p class="tagline">Tu cartera de Lotería de Navidad</p>
       <div class="meta" id="ultima-act">Cargando datos del sorteo...</div>
@@ -280,7 +303,10 @@
     function compartirResumen() {
       const jugado = document.getElementById('total-jugado').textContent;
       const neto = document.getElementById('total-neto').textContent;
-      const texto = `🎱 MiBombo - Lotería de Navidad:\nJugado: ${jugado}\nPremio neto: ${neto}\nComprueba los tuyos en: ${window.location.href}`;
+      const texto = `🎱 MiBombo - Lotería de Navidad (22 Dic):
+Jugado: ${jugado}
+Premio neto: ${neto}
+Comprueba los tuyos en: ${window.location.href}`;
       
       if (navigator.share) {
         navigator.share({ title: 'MiBombo', text: texto });
@@ -336,6 +362,17 @@
       document.getElementById('total-bruto').textContent = `${totalBruto.toLocaleString('es-ES')} €`;
       document.getElementById('total-neto').textContent = `${totalNeto.toLocaleString('es-ES')} €`;
     }
+
+    // Cuenta atrás automática para el 22 de diciembre
+    (function actualizarCuentaAtras() {
+      const hoy = new Date();
+      const sorteo = new Date(hoy.getFullYear(), 11, 22);
+      hoy.setHours(0, 0, 0, 0);
+      const diffDias = Math.round((sorteo - hoy) / (1000 * 60 * 60 * 24));
+      const span = document.getElementById('cuenta-atras');
+      if (diffDias > 0) span.textContent = `· Faltan ${diffDias} días`;
+      else if (diffDias === 0) span.textContent = '· ¡Hoy es el sorteo!';
+    })();
 
     cargarDatos();
   </script>
