@@ -2,11 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#b91c1c">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="MiBombo">
   <title>MiBombo · Comprobador Lotería de Navidad</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
@@ -15,129 +12,223 @@
     :root {
       --primary: #b91c1c;
       --primary-hover: #991b1b;
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
     }
-    body {
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
+    }
+
+    /* Estructura App Shell: Móvil pantalla completa / PC tarjeta centrada */
+    body {
       display: flex;
       justify-content: center;
-      padding: 1.5rem 1rem;
-      margin: 0;
+      align-items: center;
     }
-    .container {
+
+    .app-shell {
       background: var(--card);
-      padding: 1.8rem;
-      border-radius: 14px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-      max-width: 520px;
       width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
+
+    @media (min-width: 560px) {
+      body {
+        padding: 1.5rem;
+      }
+      .app-shell {
+        max-width: 500px;
+        height: min(860px, 92dvh);
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--border);
+      }
+    }
+
+    /* HEADER FIJO */
     header {
+      flex-shrink: 0;
       text-align: center;
-      margin-bottom: 1.5rem;
+      padding: calc(0.9rem + env(safe-area-inset-top)) 1.2rem 0.9rem 1.2rem;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
     }
-    .badge-sorteo {
+
+    .event-badge {
       display: inline-block;
       background: #fef2f2;
-      color: #b91c1c;
+      color: var(--primary);
       border: 1px solid #fecaca;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 0.25rem 0.75rem;
+      padding: 0.2rem 0.7rem;
       border-radius: 999px;
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.45rem;
     }
+
     .brand {
-      display: inline-flex;
+      display: flex;
       align-items: center;
+      justify-content: center;
       gap: 0.4rem;
-      font-size: 1.7rem;
+      font-size: 1.55rem;
       font-weight: 900;
       color: var(--primary);
       letter-spacing: -0.5px;
       margin: 0;
     }
+
     .tagline {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--muted);
-      margin: 0.2rem 0 0.4rem 0;
+      margin: 0.15rem 0 0.45rem 0;
     }
+
     .meta {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--muted);
-      background: #f1f5f9;
+      background: #f8fafc;
+      border: 1px solid var(--border);
       display: inline-block;
-      padding: 0.2rem 0.6rem;
+      padding: 0.2rem 0.65rem;
       border-radius: 999px;
     }
+
+    /* ZONA CENTRAL DESLIZABLE */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 1.1rem 1.25rem;
+    }
+
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.8rem;
-      margin-bottom: 0.8rem;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
     }
-    .full-width { grid-column: 1 / -1; }
-    label { display: block; font-size: 0.82rem; margin-bottom: 0.25rem; font-weight: 600; }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+    }
+
     input {
       width: 100%;
-      box-sizing: border-box;
       padding: 0.65rem;
       font-size: 1rem;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      border-radius: 9px;
+      background: #ffffff;
+      color: var(--text);
     }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.1);
+    }
+
     button.btn-add {
       width: 100%;
       padding: 0.75rem;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
-      color: white;
+      color: #ffffff;
       background: var(--primary);
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       cursor: pointer;
     }
-    button.btn-add:hover { background: var(--primary-hover); }
+
+    button.btn-add:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Panel de Resumen */
     .summary {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 0.6rem;
-      background: #f1f5f9;
-      padding: 0.9rem;
+      gap: 0.5rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 0.8rem 0.5rem;
       border-radius: 10px;
-      margin: 1.4rem 0 0.8rem 0;
+      margin: 1.15rem 0 0.7rem 0;
       text-align: center;
     }
-    .summary-item span { display: block; font-size: 0.75rem; color: var(--muted); }
-    .summary-item strong { font-size: 1.05rem; }
-    .text-green { color: #15803d; }
+
+    .summary-item span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 0.15rem;
+    }
+
+    .summary-item strong {
+      font-size: 1rem;
+    }
+
+    .text-green {
+      color: #15803d;
+    }
+
     .btn-share {
       width: 100%;
       padding: 0.6rem;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: #0f172a;
       background: #e2e8f0;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       cursor: pointer;
-      margin-bottom: 1.4rem;
+      margin-bottom: 1.2rem;
     }
-    .btn-share:hover { background: #cbd5e1; }
+
+    .btn-share:hover {
+      background: #cbd5e1;
+    }
+
+    /* Lista de décimos */
     .list-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 0.6rem;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
     }
+
     .btn-clear {
       background: none;
       border: none;
@@ -145,30 +236,61 @@
       font-size: 0.78rem;
       cursor: pointer;
       text-decoration: underline;
+      padding: 0;
     }
+
     .decimo-item {
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 0.85rem;
-      margin-bottom: 0.7rem;
+      padding: 0.8rem;
+      margin-bottom: 0.65rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
+      background: #ffffff;
     }
+
     .decimo-item.premiado {
       background: #f0fdf4;
       border-color: #86efac;
     }
-    .decimo-num { font-size: 1.2rem; font-weight: 800; letter-spacing: 1px; }
-    .decimo-desc { font-size: 0.8rem; color: var(--muted); }
-    .decimo-premio { text-align: right; }
-    .premio-bruto { font-weight: 700; color: #15803d; font-size: 1rem; }
-    .premio-neto { font-size: 0.75rem; color: #166534; }
-    .sin-premio { font-size: 0.85rem; color: var(--muted); }
+
+    .decimo-num {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .decimo-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.1rem;
+    }
+
+    .decimo-premio {
+      text-align: right;
+    }
+
+    .premio-bruto {
+      font-weight: 700;
+      color: #15803d;
+      font-size: 0.98rem;
+    }
+
+    .premio-neto {
+      font-size: 0.74rem;
+      color: #166534;
+    }
+
+    .sin-premio {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
     .btn-del {
       background: #fee2e2;
-      color: #b91c1c;
+      color: var(--primary);
       border: none;
       border-radius: 6px;
       padding: 0.35rem 0.6rem;
@@ -176,66 +298,97 @@
       font-weight: bold;
       margin-left: 0.5rem;
     }
-    .empty-msg { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 1.5rem 0; }
-    footer { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 1.5rem; }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      padding: 1.5rem 0;
+    }
+
+    /* FOOTER FIJO */
+    footer {
+      flex-shrink: 0;
+      text-align: center;
+      font-size: 0.73rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom)) 1rem;
+      line-height: 1.4;
+      z-index: 10;
+    }
+
+    footer a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="app-shell">
     <header>
-      <div class="badge-sorteo">
+      <div class="event-badge">
         🎄 Sorteo Extraordinario · 22 de diciembre <span id="cuenta-atras"></span>
       </div>
-      <br>
       <h1 class="brand">🎱 MiBombo</h1>
       <p class="tagline">Tu cartera de Lotería de Navidad</p>
       <div class="meta" id="ultima-act">Cargando datos del sorteo...</div>
     </header>
 
-    <div class="form-grid">
-      <div>
-        <label for="numero">Número (5 cifras)</label>
-        <input type="text" id="numero" maxlength="5" inputmode="numeric" placeholder="Ej: 05490">
+    <main>
+      <div class="form-grid">
+        <div>
+          <label for="numero">Número (5 cifras)</label>
+          <input type="text" id="numero" maxlength="5" inputmode="numeric" placeholder="Ej: 05490">
+        </div>
+        <div>
+          <label for="importe">Importe jugado (€)</label>
+          <input type="number" id="importe" value="20" min="1" step="1">
+        </div>
+        <div class="full-width">
+          <label for="etiqueta">Nota / Peña (opcional)</label>
+          <input type="text" id="etiqueta" placeholder="Ej: Trabajo, Familia, Bar...">
+        </div>
       </div>
-      <div>
-        <label for="importe">Importe jugado (€)</label>
-        <input type="number" id="importe" value="20" min="1" step="1">
-      </div>
-      <div class="full-width">
-        <label for="etiqueta">Nota / Peña (opcional)</label>
-        <input type="text" id="etiqueta" placeholder="Ej: Trabajo, Familia, Bar...">
-      </div>
-    </div>
-    <button class="btn-add" onclick="agregarDecimo()">+ Añadir a MiBombo</button>
+      <button class="btn-add" onclick="agregarDecimo()">+ Añadir a MiBombo</button>
 
-    <div class="summary">
-      <div class="summary-item">
-        <span>Jugado</span>
-        <strong id="total-jugado">0 €</strong>
+      <div class="summary">
+        <div class="summary-item">
+          <span>Jugado</span>
+          <strong id="total-jugado">0 €</strong>
+        </div>
+        <div class="summary-item">
+          <span>Premio Bruto</span>
+          <strong id="total-bruto" class="text-green">0 €</strong>
+        </div>
+        <div class="summary-item">
+          <span>Neto (Hacienda)</span>
+          <strong id="total-neto" class="text-green">0 €</strong>
+        </div>
       </div>
-      <div class="summary-item">
-        <span>Premio Bruto</span>
-        <strong id="total-bruto" class="text-green">0 €</strong>
+
+      <button class="btn-share" onclick="compartirResumen()">📤 Compartir mi resultado</button>
+
+      <div class="list-header">
+        <span>Mis décimos y participaciones</span>
+        <button class="btn-clear" onclick="borrarTodo()">Borrar lista</button>
       </div>
-      <div class="summary-item">
-        <span>Neto (Hacienda)</span>
-        <strong id="total-neto" class="text-green">0 €</strong>
-      </div>
-    </div>
+      <div id="lista-decimos"></div>
+    </main>
 
-    <button class="btn-share" onclick="compartirResumen()">📤 Compartir mi resultado</button>
-
-    <div class="list-header">
-      <span>Mis décimos y participaciones</span>
-      <button class="btn-clear" onclick="borrarTodo()">Borrar lista</button>
-    </div>
-    <div id="lista-decimos"></div>
-
-    <footer>MiBombo · Verifica siempre los premios en la lista oficial de SELAE.</footer>
+    <footer>
+      Hecho por <a href="https://xosmar.github.io" target="_blank" rel="noopener">xosmar</a> · Verifica siempre los premios en SELAE.
+    </footer>
   </div>
 
   <script>
-    let datosSorteo = { premios: {} };
+    let datosSorteo = { premios: {}, estado: '' };
     let misDecimos = JSON.parse(localStorage.getItem('mibombo_decimos')) || [];
 
     async function cargarDatos() {
@@ -323,8 +476,10 @@
         contenedor.innerHTML = '<div class="empty-msg">Tu bombo está vacío. Añade tu primer número arriba.</div>';
       }
 
+      const esperandoSorteo = datosSorteo.estado && datosSorteo.estado.includes('Esperando');
+
       misDecimos.forEach(item => {
-        const premioPorDecimo = datosSorteo.premios[item.numero] || 0;
+        const premioPorDecimo = (datosSorteo.premios && datosSorteo.premios[item.numero]) || 0;
         const bruto = (premioPorDecimo / 20) * item.importe;
         const neto = calcularNeto(bruto, item.importe);
 
@@ -338,7 +493,7 @@
         const infoPremio = bruto > 0
           ? `<div class="premio-bruto">+${bruto.toLocaleString('es-ES')} €</div>
              ${neto < bruto ? `<div class="premio-neto">Neto: ${neto.toLocaleString('es-ES')} €</div>` : ''}`
-          : `<div class="sin-premio">Sin premio</div>`;
+          : `<div class="sin-premio">${esperandoSorteo ? 'Pendiente de sorteo' : 'Sin premio'}</div>`;
 
         div.innerHTML = `
           <div>
@@ -358,8 +513,6 @@
       document.getElementById('total-neto').textContent = `${totalNeto.toLocaleString('es-ES')} €`;
     }
 
-    cargarDatos();
-
     (function actualizarCuentaAtras() {
       const hoy = new Date();
       const sorteo = new Date(hoy.getFullYear(), 11, 22);
@@ -371,10 +524,10 @@
     })();
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
+
+    cargarDatos();
   </script>
 </body>
 </html>
