@@ -110,9 +110,8 @@ def actualizar_premios():
                 data = limpiar_jsonp(raw)
                 extraidos = extraer_premios_feed(data)
                 if extraidos:
-                    # El País devuelve premios al billete/serie (200€), dividimos entre 10 para pasarlo al décimo (20€)
-                    if "elpais.com" in url:
-                        extraidos = {k: v / 10 for k, v in extraidos.items()}
+                    # Dividir entre 10 siempre para pasar de billete (200€) a décimo (20€)
+                    extraidos = {k: v / 10 for k, v in extraidos.items()}
                     premios_encontrados.update(extraidos)
                     fuente_activa = True
                     print(f"OK {url}: {len(extraidos)} premios extraídos")
@@ -159,5 +158,3 @@ def actualizar_premios():
 
 if __name__ == "__main__":
     actualizar_premios()
-
-
