@@ -3,7 +3,7 @@ name: Actualizar Premios MiBombo
 on:
   workflow_dispatch:
   schedule:
-    # Se ejecuta cada 5 minutos entre las 08:00 y las 14:55 UTC (09:00 a 15:55 hora peninsular) el 22 de diciembre
+    # Se mantiene por si GitHub lo dispara el 22 de diciembre
     - cron: '2-59/5 8-14 22 12 *'
 
 permissions:
@@ -12,6 +12,7 @@ permissions:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
+    timeout-minutes: 70
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -21,14 +22,27 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Consultar resultados del sorteo
+      - name: Bucle en vivo (cada 3 minutos durante 1 hora)
         env:
           LOTERIA_API_KEY: ${{ secrets.LOTERIA_API_KEY }}
-        run: python scripts/actualizar.py
-
-      - name: Guardar cambios en premios.json
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add premios.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualizacion automatica MiBombo" && git push)
+
+          for i in $(seq 1 20); do
+            echo "=== Actualización $i/20 ($(date '+%H:%M:%S')) ==="
+            python scripts/actualizar.py
+            git add premios.json
+            if ! git diff --staged --quiet; then
+              git pull --rebase origin main || true
+              git commit -m "Actualizacion automatica MiBombo"
+              git push
+              echo "Cambios guardados y publicados."
+            else
+              echo "Sin cambios nuevos en premios.json."
+            fi
+
+            if [ "$i" -lt 20 ]; then
+              sleep 180
+            fi
+          done
