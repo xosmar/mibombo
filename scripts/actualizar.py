@@ -9,7 +9,7 @@ API_KEY = os.environ.get("LOTERIA_API_KEY")
 # Feeds públicos que devuelven el listado completo del Sorteo de Navidad (todos los premios)
 FEEDS_COMPLETOS = [
     "https://api.elpais.com/ws/LoteriaNavidadPremiados?s=1",
-    "https://www.rtve.es/api/loterias/navidad/2026/premios.json"
+    "https://api-loteria.pabloclementeperez.com/output/LoteriaNavidad.json"
 ]
 
 # Respaldo opcional en Loteria API para tus décimos personales (si fallan los feeds abiertos el día 22)
