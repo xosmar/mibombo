@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mibombo-v3';
+const CACHE_NAME = 'mibombo-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -24,15 +24,22 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Para premios.json siempre intentamos obtener la versión más reciente de la red
+  // Para premios.json forzamos siempre la descarga fresca saltando la caché HTTP del navegador
   if (event.request.url.includes('premios.json')) {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match(event.request))
+      fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request))
     );
     return;
   }
 
+  // Para el resto de archivos (index.html, etc.), primero red y luego caché si no hay conexión
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((response) => {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
