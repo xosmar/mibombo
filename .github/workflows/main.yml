@@ -34,8 +34,8 @@ jobs:
             python scripts/actualizar.py
             git add premios.json
             if ! git diff --staged --quiet; then
-              git pull --rebase origin main || true
               git commit -m "Actualizacion automatica MiBombo"
+              git pull --rebase origin main || true
               git push
               echo "Cambios guardados y publicados."
             else
